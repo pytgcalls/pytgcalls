@@ -84,7 +84,9 @@ class StreamParams:
         if stream is not None:
             if isinstance(stream, (str, Path, SpeakerDevice)):
                 stream = RecordStream(stream)
-            if isinstance(stream, MediaStream):
+            if isinstance(stream, RecordStream):
+                await stream.check_stream()
+            elif isinstance(stream, MediaStream):
                 raise ValueError(
                     'Stream should be an instance of '
                     'RecordStream or a raw Stream',

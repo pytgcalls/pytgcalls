@@ -212,7 +212,7 @@ class MediaStream(Stream):
                     if not self._audio_path:
                         self._audio_path = links[1]
                 try:
-                    info = self._probe(self._media_path)
+                    info = await self._probe(self._media_path)
                     if info and not info.video:
                         raise NoVideoSourceFound(self._media_path)
                     if info and info.video.supported:
@@ -298,7 +298,7 @@ class MediaStream(Stream):
                     )[1]
 
                 try:
-                    info = self._probe(self._audio_path)
+                    info = await self._probe(self._audio_path)
                     if info and not info.audio:
                         raise NoAudioSourceFound(self._audio_path)
                     if info and info.audio.supported:
@@ -342,7 +342,7 @@ class MediaStream(Stream):
             else:
                 self.microphone = None
 
-    def _probe(self, path: str) -> MediaInfo | None:
+    async def _probe(self, path: str) -> MediaInfo | None:
         if (
             self._ffmpeg_parameters
             or self._headers
@@ -350,7 +350,7 @@ class MediaStream(Stream):
         ):
             return None
         try:
-            return NTgCalls.get_media_info(path, StreamMode.CAPTURE)
+            return await NTgCalls.get_media_info(path, StreamMode.CAPTURE)
         except (FFmpegError, FileError):
             return None
 

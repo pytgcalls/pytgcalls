@@ -42,15 +42,34 @@ class RecordStream(Stream):
             if isinstance(video_parameters, VideoQuality)
             else ValueError('Invalid video parameters')
         )
+        self._audio = audio
+        self._camera = camera
+        self._screen = screen
+        self._audio_parameters = raw_audio_parameters
+        self._video_parameters = raw_video_parameters
         super().__init__(
-            microphone=self._get_audio_stream(audio, raw_audio_parameters),
+            microphone=None,
             speaker=None,
-            camera=self._get_video_stream(camera, raw_video_parameters),
-            screen=self._get_video_stream(screen, raw_video_parameters),
+            camera=None,
+            screen=None,
+        )
+
+    async def check_stream(self):
+        self.microphone = await self._get_audio_stream(
+            self._audio,
+            self._audio_parameters,
+        )
+        self.camera = await self._get_video_stream(
+            self._camera,
+            self._video_parameters,
+        )
+        self.screen = await self._get_video_stream(
+            self._screen,
+            self._video_parameters,
         )
 
     @staticmethod
-    def _get_audio_stream(audio, raw_audio_parameters):
+    async def _get_audio_stream(audio, raw_audio_parameters):
         if isinstance(audio, bool) and audio:
             return AudioStream(
                 media_source=MediaSource.EXTERNAL,
@@ -61,9 +80,11 @@ class RecordStream(Stream):
             audio = str(audio)
         if (
             isinstance(audio, str)
-            and NTgCalls.get_media_info(
-                audio,
-                StreamMode.PLAYBACK,
+            and (
+                await NTgCalls.get_media_info(
+                    audio,
+                    StreamMode.PLAYBACK,
+                )
             ).audio
         ):
             return AudioStream(
@@ -109,7 +130,7 @@ class RecordStream(Stream):
         return None
 
     @staticmethod
-    def _get_video_stream(video, raw_video_parameters):
+    async def _get_video_stream(video, raw_video_parameters):
         if isinstance(video, bool):
             return (
                 VideoStream(
@@ -125,7 +146,7 @@ class RecordStream(Stream):
                 else None
             )
         video = str(video)
-        if NTgCalls.get_media_info(video, StreamMode.PLAYBACK).video:
+        if (await NTgCalls.get_media_info(video, StreamMode.PLAYBACK)).video:
             return VideoStream(
                 media_source=MediaSource.FILE,
                 path=video,
