@@ -30,7 +30,7 @@ class GetParticipants(Scaffold):
             )
         except (ConnectionError, ConnectionNotFound):
             return participants
-        result = List()
+        result: List[GroupCallParticipant] = List()
         for participant in participants:
             participant = copy.copy(participant)
             participant.has_e2e_key = participant.user_id in chain_participants

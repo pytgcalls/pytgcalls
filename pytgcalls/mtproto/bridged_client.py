@@ -168,7 +168,7 @@ class BridgedClient(HandlersHolder):
         self,
         chat_id: int,
     ) -> bool:
-        pass
+        return False
 
     async def delete_conference_call_participants(
         self,
