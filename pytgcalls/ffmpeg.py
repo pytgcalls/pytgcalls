@@ -301,7 +301,7 @@ def can_passthrough(
 ):
     if isinstance(stream_parameters, VideoParameters):
         command = _get_stream_params(ffmpeg_parameters)['video']
-        supported = codec in ('h264', 'vp8', 'vp9', 'av1')
+        supported = codec in ('h264', 'hevc', 'vp8', 'vp9', 'av1')
     else:
         command = _get_stream_params(ffmpeg_parameters)['audio']
         supported = codec == 'opus'
