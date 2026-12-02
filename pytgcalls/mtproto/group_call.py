@@ -444,9 +444,19 @@ class GroupCall:
                 and data.source != self.join_ssrc
             ):
                 continue
+            was_screen_audio = (
+                was.presentation_info.audio_source
+                if was is not None and was.presentation_info
+                else None
+            )
             if data.left:
                 if was is not None:
                     self._participant_peer_by_audio_ssrc.pop(was.source, None)
+                    if was_screen_audio:
+                        self._participant_peer_by_audio_ssrc.pop(
+                            was_screen_audio,
+                            None,
+                        )
                     self._apply_volume_from_min.discard(user_id)
                     del self._participants[user_id]
                 updates.append(
@@ -487,6 +497,17 @@ class GroupCall:
                 )
             if value.source:
                 self._participant_peer_by_audio_ssrc[value.source] = user_id
+            screen_audio = (
+                value.presentation_info.audio_source
+                if value.presentation_info
+                else None
+            )
+            if was_screen_audio and was_screen_audio != screen_audio:
+                self._participant_peer_by_audio_ssrc.pop(
+                    was_screen_audio, None
+                )
+            if screen_audio:
+                self._participant_peer_by_audio_ssrc[screen_audio] = user_id
             self._participants[user_id] = value
             if data.just_joined:
                 self._server_participants_count += 1

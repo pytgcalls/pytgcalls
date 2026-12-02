@@ -14,25 +14,26 @@ class HandleRequestParticipants(Scaffold):
             sources,
         )
 
-        audio_sources: dict[int, int] = {
-            participant.user_id: participant.source
-            for participant in participants
-        }
+        audio_sources: dict[int, int] = {}
+        for participant in participants:
+            audio_sources[participant.source] = participant.user_id
+            if (
+                participant.presentation_info
+                and participant.presentation_info.audio_source
+            ):
+                audio_sources[participant.presentation_info.audio_source] = (
+                    participant.user_id
+                )
         call_sources = self._call_sources.get(chat_id)
         if call_sources is not None:
             if call_sources.audio == audio_sources:
                 return
             call_sources.audio = audio_sources
 
-        audio_ssrc_mapping: list[SsrcMapping] = []
-        for user_id, source in audio_sources.items():
-            audio_ssrc_mapping.append(
-                SsrcMapping(
-                    user_id,
-                    source,
-                ),
-            )
         await self._binding.update_audio_ssrc_mappings(
             chat_id,
-            audio_ssrc_mapping,
+            [
+                SsrcMapping(user_id, source)
+                for source, user_id in audio_sources.items()
+            ],
         )

@@ -327,6 +327,7 @@ class BridgedClient(HandlersHolder):
                 )
                 for source_group in source.source_groups
             ],
+            source.audio_source & 0xFFFFFFFF if source.audio_source else None,
         )
 
     @staticmethod

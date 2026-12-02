@@ -18,9 +18,11 @@ class GroupCallParticipant(PyObject):
             self,
             endpoint: str,
             sources: list[SsrcGroup],
+            audio_source: int | None = None,
         ):
             self.endpoint: str = endpoint
             self.sources: list[SsrcGroup] = sources
+            self.audio_source: int | None = audio_source
 
     def __init__(
         self,
