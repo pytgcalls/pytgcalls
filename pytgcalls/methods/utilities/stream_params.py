@@ -55,6 +55,11 @@ class StreamParams:
                     fps=media.parameters.frame_rate,
                     keep_open=False,
                     format=media.format,
+                    decoder=media.parameters.decoder,
+                    encoder=media.parameters.encoder,
+                    hdr=None
+                    if media.parameters.hdr is None
+                    else media.parameters.hdr.value,
                 )
         return None
 

@@ -2,6 +2,7 @@ from ntgcalls import DeviceInfo as RawDeviceInfo
 from ntgcalls import NTgCalls
 
 from ..types.list import List
+from .gpu_device import GpuDevice
 from .input_device import InputDevice
 from .screen_device import ScreenDevice
 from .speaker_device import SpeakerDevice
@@ -47,4 +48,17 @@ class MediaDevices:
                 device.metadata,
             )
             for device in NTgCalls.get_media_devices().screen
+        )
+
+    @staticmethod
+    async def gpu_devices() -> List[GpuDevice]:
+        return List(
+            GpuDevice(
+                gpu.id,
+                gpu.name,
+                gpu.decoders,
+                gpu.encoders,
+                gpu.is_software,
+            )
+            for gpu in await NTgCalls.get_gpus()
         )

@@ -18,6 +18,7 @@ from .stream import Device
 from .stream import Direction
 from .stream import ExternalMedia
 from .stream import Frame
+from .stream import HdrMapping
 from .stream import MediaStream
 from .stream import RecordStream
 from .stream import StreamEnded
@@ -31,6 +32,7 @@ __all__ = (
     'Direction',
     'ExternalMedia',
     'Frame',
+    'HdrMapping',
     'Browsers',
     'Cache',
     'ChatUpdate',

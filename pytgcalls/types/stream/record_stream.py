@@ -140,6 +140,8 @@ class RecordStream(Stream):
                         width=-1,
                         height=-1,
                         frame_rate=0,
+                        decoder=raw_video_parameters.decoder,
+                        hdr=raw_video_parameters.hdr,
                     ),
                 )
                 if video

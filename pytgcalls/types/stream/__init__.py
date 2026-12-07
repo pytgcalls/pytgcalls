@@ -3,6 +3,7 @@ from .device import Device
 from .direction import Direction
 from .external_media import ExternalMedia
 from .frame import Frame
+from .hdr_mapping import HdrMapping
 from .media_stream import MediaStream
 from .record_stream import RecordStream
 from .stream_ended import StreamEnded
@@ -15,6 +16,7 @@ __all__ = (
     'Direction',
     'ExternalMedia',
     'Frame',
+    'HdrMapping',
     'MediaStream',
     'RecordStream',
     'StreamEnded',
