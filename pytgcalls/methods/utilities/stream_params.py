@@ -60,6 +60,7 @@ class StreamParams:
                     hdr=None
                     if media.parameters.hdr is None
                     else media.parameters.hdr.value,
+                    adaptive_fps=media.parameters.adaptive_frame_rate,
                 )
         return None
 

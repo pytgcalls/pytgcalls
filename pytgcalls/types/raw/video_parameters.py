@@ -15,6 +15,7 @@ class VideoParameters(PyObject):
         decoder: str | None = None,
         encoder: str | None = None,
         hdr: HdrMapping | None = None,
+        adaptive_frame_rate: bool | None = None,
     ):
         max_w, max_h, max_fps = max(
             VideoQuality,
@@ -27,3 +28,4 @@ class VideoParameters(PyObject):
         self.decoder: str | None = decoder
         self.encoder: str | None = encoder
         self.hdr: HdrMapping | None = hdr
+        self.adaptive_frame_rate: bool | None = adaptive_frame_rate
