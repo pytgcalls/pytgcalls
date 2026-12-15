@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from ntgcalls import ConnectionMode
 from ntgcalls import ConnectionNotFound
@@ -15,6 +16,8 @@ from ...types import GroupCallConfig
 from ...types import PendingConnection
 from ...types import RawCallUpdate
 from ...types.calls import CallSources
+
+py_logger = logging.getLogger('pytgcalls')
 
 
 class ConnectCall(Scaffold):
@@ -208,6 +211,7 @@ class ConnectCall(Scaffold):
                 break
             except TelegramServerError:
                 if retries == 3 or chat_id > 0:
+                    await self._leave_failed_join(chat_id)
                     raise
                 self._log_retries(retries)
                 payload = None
@@ -217,6 +221,7 @@ class ConnectCall(Scaffold):
                     await self._binding.stop(chat_id)
                 except ConnectionNotFound:
                     pass
+                await self._leave_failed_join(chat_id)
                 raise
             finally:
                 future = self._wait_connect.pop(chat_id, None)
@@ -227,3 +232,11 @@ class ConnectCall(Scaffold):
                     else:
                         future.cancel()
                 self._pending_connections.pop(chat_id, None)
+
+    async def _leave_failed_join(self, chat_id: int):
+        if chat_id > 0:
+            return
+        try:
+            await self._app.leave_group_call(chat_id)
+        except Exception as e:
+            py_logger.debug(f'Leaving after a failed join: {e}')

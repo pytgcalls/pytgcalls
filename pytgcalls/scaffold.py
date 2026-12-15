@@ -68,6 +68,9 @@ class Scaffold(HandlersHolder):
     async def _rejoin_call(self, chat_id: int):
         pass
 
+    async def _leave_failed_join(self, chat_id: int):
+        pass
+
     async def _handle_e2e_participants(
         self,
         chat_id: int,
