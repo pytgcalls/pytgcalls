@@ -66,6 +66,13 @@ class RejoinCall(Scaffold):
                     await self._join_presentation(chat_id, True)
             except Exception as e:
                 py_logger.debug(f'Rejoin of {chat_id} failed: {e}')
+                if call_type == CallType.GROUP:
+                    try:
+                        await self._app.leave_group_call(chat_id)
+                    except Exception as leave_error:
+                        py_logger.debug(
+                            f'Leave of {chat_id} failed: {leave_error}',
+                        )
                 await self._clear_call(chat_id)
             finally:
                 self._reconnecting.discard(chat_id)

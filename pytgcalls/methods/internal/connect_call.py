@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from ntgcalls import ConnectionMode
 from ntgcalls import ConnectionNotFound
@@ -15,6 +16,8 @@ from ...types import GroupCallConfig
 from ...types import PendingConnection
 from ...types import RawCallUpdate
 from ...types.calls import CallSources
+
+py_logger = logging.getLogger('pytgcalls')
 
 
 class ConnectCall(Scaffold):
@@ -206,17 +209,27 @@ class ConnectCall(Scaffold):
                     self._call_sources[chat_id] = CallSources()
                     await self._update_sources(chat_id)
                 break
-            except TelegramServerError:
-                if retries == 3 or chat_id > 0:
-                    raise
-                self._log_retries(retries)
-                payload = None
-            except Exception:
+            except Exception as e:
+                if (
+                    isinstance(e, TelegramServerError)
+                    and retries < 3
+                    and chat_id < 0
+                ):
+                    self._log_retries(retries)
+                    payload = None
+                    continue
                 self._app.set_in_call(chat_id, False)
                 try:
                     await self._binding.stop(chat_id)
                 except ConnectionNotFound:
                     pass
+                if isinstance(config, GroupCallConfig):
+                    try:
+                        await self._app.leave_group_call(chat_id)
+                    except Exception as leave_error:
+                        py_logger.debug(
+                            f'Leave of {chat_id} failed: {leave_error}',
+                        )
                 raise
             finally:
                 future = self._wait_connect.pop(chat_id, None)
