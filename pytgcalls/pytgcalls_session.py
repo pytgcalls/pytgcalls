@@ -6,9 +6,9 @@ from datetime import date
 import ntgcalls
 from aiohttp import ClientConnectionError
 from aiohttp import ClientSession
+from packaging.version import Version
 
 from .__version__ import __version__
-from .version_manager import VersionManager
 
 
 class PyTgCallsSession:
@@ -26,24 +26,23 @@ class PyTgCallsSession:
                 'General Public License v3 or later (LGPLv3+)\n',
             )
             try:
-                remote_stable_ver = await self._remote_version('master')
-                remote_dev_ver = await self._remote_version('dev')
-                remote_test_ver = remote_stable_ver + '.99'
-                if VersionManager.version_tuple(
-                    __version__
-                ) > VersionManager.version_tuple(remote_test_ver):
-                    remote_ver = remote_readable_ver = remote_dev_ver
-                    my_ver = __version__
-                else:
-                    remote_readable_ver = remote_stable_ver
-                    remote_ver = remote_test_ver
-                    my_ver = __version__ + '.99'
-                if VersionManager.version_tuple(
-                    remote_ver
-                ) > VersionManager.version_tuple(my_ver):
+                current = Version(__version__)
+                remote_versions = [
+                    Version(await self._remote_version(branch))
+                    for branch in ('master', 'dev')
+                ]
+                latest = max(
+                    (
+                        version
+                        for version in remote_versions
+                        if current.is_prerelease or not version.is_prerelease
+                    ),
+                    default=current,
+                )
+                if latest > current:
                     text = (
                         f'Update Available!\n'
-                        f'New PyTgCalls v{remote_readable_ver} '
+                        f'New PyTgCalls v{latest} '
                         f'is now available!\n'
                     )
                     if not sys.platform.startswith('win'):

@@ -29,6 +29,7 @@ dependencies = [
     "aiohttp>=3.9.3",
     "ntgcalls>=4.0.0rc2,<5.0.0",
     "deprecation",
+    "packaging",
 ]
 
 [project.optional-dependencies]
