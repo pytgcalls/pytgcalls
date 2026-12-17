@@ -335,6 +335,8 @@ def _build_ffmpeg_options(
             '0:a:0',
             '-acodec',
             'copy',
+            '-avoid_negative_ts',
+            'make_zero',
             '-page_duration',
             '20000',
             '-f',
