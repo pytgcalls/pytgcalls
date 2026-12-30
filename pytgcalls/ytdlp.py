@@ -32,13 +32,15 @@ class YtDlp:
         if link is None:
             return None, None
 
+        video_format = 'bestvideo[vcodec~="(vp09|avc1)"]'
+        resolution = min(video_parameters.width, video_parameters.height)
         commands = [
             'yt-dlp',
             '-g',
             '-f',
-            'bestvideo[vcodec~="(vp09|avc1)"]+m4a/best',
+            f'{video_format}+bestaudio[acodec=opus]/{video_format}+m4a/best',
             '-S',
-            f'res:{min(video_parameters.width, video_parameters.height)}',
+            f'res:{resolution},hdr:SDR,fps:{video_parameters.frame_rate}',
             '--no-warnings',
         ]
 
